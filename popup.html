@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meet Name Alert</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="header">
+    <div class="logo" aria-hidden="true">M</div>
+    <div>
+      <h1>Meet Name Alert</h1>
+      <p class="subtitle">Alerts for Google Meet captions</p>
+    </div>
+  </div>
+
+  <main class="container">
+    <button id="listen-btn" class="listen-btn listen-off" aria-pressed="false">
+      <span id="listen-icon" class="status-dot" aria-hidden="true"></span>
+      <span id="listen-label">Start Listening</span>
+    </button>
+    <p class="listen-hint" id="listen-hint">Paused. No captions are being checked.</p>
+
+    <section class="panel">
+      <label class="section-label" for="keywords-input">Names or phrases</label>
+      <input type="text" id="keywords-input" placeholder="Ayush, Hey Ayush" />
+      <p class="hint">Separate each phrase with a comma.</p>
+    </section>
+
+    <section class="panel settings-card" aria-labelledby="alert-settings-title">
+      <h2 id="alert-settings-title" class="section-label">Alert settings</h2>
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Sound</div>
+          <div class="setting-desc">Play three short alerts</div>
+        </div>
+        <label class="switch">
+          <span class="sr-only">Enable sound</span>
+          <input type="checkbox" id="sound-toggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row" id="sound-style-row">
+        <label class="setting-title" for="sound-style-select">Sound style</label>
+        <select id="sound-style-select">
+          <option value="buzz" selected>Buzz</option>
+          <option value="alarm">Digital siren</option>
+          <option value="chime">Gentle chime</option>
+        </select>
+      </div>
+
+      <div class="setting-row" id="volume-row">
+        <label class="setting-title" for="volume-slider">Volume</label>
+        <input type="range" id="volume-slider" min="0.1" max="1.0" step="0.05" value="0.95">
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Desktop notification</div>
+          <div class="setting-desc">Show the speaker and caption</div>
+        </div>
+        <label class="switch">
+          <span class="sr-only">Enable desktop notifications</span>
+          <input type="checkbox" id="notif-toggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Voice alert</div>
+          <div class="setting-desc">Speak after the sound</div>
+        </div>
+        <label class="switch">
+          <span class="sr-only">Enable voice alerts</span>
+          <input type="checkbox" id="speech-toggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div class="setting-title">Auto-enable captions</div>
+          <div class="setting-desc">Turn on Meet captions when listening</div>
+        </div>
+        <label class="switch">
+          <span class="sr-only">Enable captions automatically</span>
+          <input type="checkbox" id="captions-toggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <div class="action-row">
+      <button id="test-btn" class="btn btn-secondary">Test alert</button>
+      <button id="save-btn" class="btn btn-primary">Save Settings</button>
+    </div>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2 class="section-label">Recent mentions</h2>
+        <button id="clear-history-btn" class="text-link-btn">Clear</button>
+      </div>
+      <div id="history-container" class="history-list">
+        <div class="empty-history">No mentions yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
