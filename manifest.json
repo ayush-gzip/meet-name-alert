@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Meet Name Alert",
+  "name": "Meet Alert",
   "version": "1.0.0",
   "description": "Monitors Google Meet live captions and alerts you when your name or custom phrase is spoken.",
   "permissions": [
@@ -23,7 +23,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Meet Name Alert Settings",
+    "default_title": "Meet Alert Settings",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

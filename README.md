@@ -1,6 +1,6 @@
-# Meet Name Alert
+# Meet Alert
 
-Meet Name Alert checks new Google Meet captions for your name or another phrase. It can play a sound, show a desktop notification, or speak an alert.
+Meet Alert checks new Google Meet captions for your name or another phrase. It can play a sound, show a desktop notification, or speak an alert.
 
 It does not request microphone access. Google Meet creates the captions.
 
@@ -13,7 +13,7 @@ The extension uses Chrome Manifest V3. It is intended for current Chromium brows
 1. Download this repository as a ZIP and extract it, or clone it:
 
    ```bash
-   git clone https://github.com/ayush-gzip/meet-name-alert.git
+   git clone https://github.com/ayush-gzip/meet-alert.git
    ```
 
 2. Open the extension page for your browser:
@@ -22,13 +22,13 @@ The extension uses Chrome Manifest V3. It is intended for current Chromium brows
    - Brave: `brave://extensions`
 3. Turn on **Developer mode**.
 4. Select **Load unpacked**.
-5. Select the `meet-name-alert` folder.
-6. Pin **Meet Name Alert** to the browser toolbar if you want quick access.
+5. Select the `meet-alert` folder.
+6. Pin **Meet Alert** to the browser toolbar if you want quick access.
 
 ## Use
 
 1. Join a Google Meet call.
-2. Open **Meet Name Alert** from the browser toolbar.
+2. Open **Meet Alert** from the browser toolbar.
 3. Enter your name, nicknames, or phrases. Separate them with commas.
 4. Select the alert settings that you want.
 5. Select **Save Settings**.

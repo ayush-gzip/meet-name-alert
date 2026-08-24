@@ -1,4 +1,4 @@
-// Popup script for Meet Name Alert
+// Popup script for Meet Alert
 
 document.addEventListener("DOMContentLoaded", () => {
   const listenBtn = document.getElementById("listen-btn");

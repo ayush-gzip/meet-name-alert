@@ -1,4 +1,4 @@
-// Background service worker for Meet Name Alert
+// Background service worker for Meet Alert
 
 const DEFAULT_SETTINGS = {
   keywords: ["Your Name"],

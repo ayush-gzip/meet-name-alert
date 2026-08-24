@@ -1,6 +1,6 @@
 // ==UserScript==
-// @name         Google Meet Name Alert
-// @namespace    https://github.com/ayush-gzip/meet-name-alert
+// @name         Google Meet Alert
+// @namespace    https://github.com/ayush-gzip/meet-alert
 // @version      1.1.0
 // @description  Alerts you with a buzz alarm and desktop notification when your name is spoken in Google Meet
 // @match        https://meet.google.com/*
@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  console.log('[MeetNameAlert] Standalone Userscript running...');
+  console.log('[MeetAlert] Standalone Userscript running...');
 
   // ⚠️ CONFIGURE YOUR NAME HERE
   const KEYWORDS = ["your name", "your nickname"];
@@ -89,7 +89,7 @@
     if (now - lastAlertTime < COOLDOWN_MS) return;
     lastAlertTime = now;
 
-    console.log(`[MeetNameAlert] 🚨 Triggered by ${speaker}: "${text}"`);
+    console.log(`[MeetAlert] 🚨 Triggered by ${speaker}: "${text}"`);
     playTripleBuzz();
     notify(speaker, text);
 

@@ -1,11 +1,11 @@
-// Content Script: Google Meet Caption Monitor & Name Alert
+// Content Script: Google Meet Caption Monitor & Alert
 // Lightweight polling. Only active when "Listen" mode is ON.
 
 (function () {
-  if (window.__MEET_NAME_ALERT_LOADED__) return;
-  window.__MEET_NAME_ALERT_LOADED__ = true;
+  if (window.__MEET_ALERT_LOADED__) return;
+  window.__MEET_ALERT_LOADED__ = true;
 
-  console.log("[MeetNameAlert] Script injected.");
+  console.log("[MeetAlert] Script injected.");
 
   // ── Settings ──────────────────────────────
   let settings = {
@@ -67,12 +67,12 @@
   // ── Start / Stop polling based on Listen state ──
   function syncPolling() {
     if (settings.listening && !pollIntervalId) {
-      console.log("[MeetNameAlert] 🟢 Listening ON — polling started.");
+      console.log("[MeetAlert] 🟢 Listening ON — polling started.");
       seenCaptionTexts = getVisibleCaptionTexts();
       pollIntervalId = setInterval(pollCaptions, 800);
       if (settings.autoCaptions) attemptEnableCaptions();
     } else if (!settings.listening && pollIntervalId) {
-      console.log("[MeetNameAlert] ⚫ Listening OFF — polling stopped.");
+      console.log("[MeetAlert] ⚫ Listening OFF — polling stopped.");
       stopListening();
     }
   }
@@ -200,7 +200,7 @@
   function triggerNameAlert(speaker, text) {
     lastAlertFiredAt = Date.now();
 
-    console.log(`[MeetNameAlert] 🚨 ALERT! Speaker: "${speaker}", Text: "${text}"`);
+    console.log(`[MeetAlert] 🚨 ALERT! Speaker: "${speaker}", Text: "${text}"`);
 
     // 1. Triple buzz
     playTripleBuzz();
@@ -319,7 +319,7 @@
       const pressed = btn.getAttribute("aria-pressed");
       const label = (btn.getAttribute("aria-label") || "").toLowerCase();
       if (pressed === "false" || label.includes("turn on")) {
-        console.log("[MeetNameAlert] Auto-enabling captions.");
+        console.log("[MeetAlert] Auto-enabling captions.");
         btn.click();
       }
     }
