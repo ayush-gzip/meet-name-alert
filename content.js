@@ -28,6 +28,7 @@
   const alertTimeoutIds = new Set();
   let titleBeforeFlash = "";
   let titleFlashInterval = null;
+  let autoCaptionIntervalId = null;
 
   const CAPTION_SELECTOR = ".a4bIc, .T4LgNb, .nMxHgf, div[aria-live='polite']";
 
@@ -72,11 +73,30 @@
       if (settings.autoCaptions) attemptEnableCaptions();
     } else if (!settings.listening && pollIntervalId) {
       console.log("[MeetNameAlert] ⚫ Listening OFF — polling stopped.");
-      clearInterval(pollIntervalId);
-      pollIntervalId = null;
-      seenCaptionTexts.clear();
-      stopAlertEffects();
+      stopListening();
     }
+  }
+
+  function stopListening() {
+    settings.listening = false;
+    if (pollIntervalId) clearInterval(pollIntervalId);
+    pollIntervalId = null;
+    seenCaptionTexts.clear();
+    stopAlertEffects();
+  }
+
+  function hasValidExtensionContext() {
+    try {
+      return Boolean(chrome.runtime && chrome.runtime.id);
+    } catch {
+      return false;
+    }
+  }
+
+  function handleInvalidExtensionContext() {
+    stopListening();
+    if (autoCaptionIntervalId) clearInterval(autoCaptionIntervalId);
+    autoCaptionIntervalId = null;
   }
 
   function getVisibleCaptionTexts() {
@@ -88,6 +108,10 @@
   function scheduleAlert(callback, delay) {
     const id = setTimeout(() => {
       alertTimeoutIds.delete(id);
+      if (!hasValidExtensionContext()) {
+        handleInvalidExtensionContext();
+        return;
+      }
       if (settings.listening) callback();
     }, delay);
     alertTimeoutIds.add(id);
@@ -196,14 +220,22 @@
     }
 
     // 3. Desktop notification via background
-    chrome.runtime.sendMessage({
-      action: "name_called",
-      data: {
-        speaker: speaker || "Someone",
-        text: text,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    try {
+      chrome.runtime.sendMessage({
+        action: "name_called",
+        data: {
+          speaker: speaker || "Someone",
+          text: text,
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        }
+      });
+    } catch (error) {
+      if (error && error.message === "Extension context invalidated.") {
+        handleInvalidExtensionContext();
+        return;
       }
-    });
+      throw error;
+    }
 
     // 4. Flash tab title
     flashTabTitle();
@@ -233,6 +265,10 @@
   //  CAPTION POLLING
   // ══════════════════════════════════════════
   function pollCaptions() {
+    if (!hasValidExtensionContext()) {
+      handleInvalidExtensionContext();
+      return;
+    }
     if (!settings.listening) return;
     if (!keywordRegex) return;
 
@@ -289,7 +325,11 @@
     }
   }
 
-  setInterval(() => {
+  autoCaptionIntervalId = setInterval(() => {
+    if (!hasValidExtensionContext()) {
+      handleInvalidExtensionContext();
+      return;
+    }
     if (settings.listening && settings.autoCaptions) attemptEnableCaptions();
   }, 5000);
 })();

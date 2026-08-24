@@ -11,6 +11,8 @@ function loadContentScript(captionText) {
   let nextTimerId = 1;
   let loadSettings;
   let storageListener;
+  let contextValid = true;
+  let failNextMessage = false;
   let audioCloseCount = 0;
   let speechCancelCount = 0;
 
@@ -56,9 +58,22 @@ function loadContentScript(captionText) {
     }
   }
 
+  const runtime = {
+    get id() {
+      return contextValid ? "test-extension" : undefined;
+    },
+    sendMessage(message) {
+      if (!contextValid || failNextMessage) {
+        failNextMessage = false;
+        throw new Error("Extension context invalidated.");
+      }
+      messages.push(message);
+    }
+  };
+
   const context = {
     chrome: {
-      runtime: { sendMessage: (message) => messages.push(message) },
+      runtime,
       storage: {
         onChanged: { addListener: (listener) => { storageListener = listener; } },
         sync: {
@@ -124,6 +139,15 @@ function loadContentScript(captionText) {
     pendingAlertTimeoutIds() {
       return [...timeouts.keys()];
     },
+    invalidateContext() {
+      contextValid = false;
+    },
+    failNextMessageWithInvalidContext() {
+      failNextMessage = true;
+    },
+    isPolling() {
+      return [...intervals.values()].some(({ delay }) => delay === 800);
+    },
     audioCloseCount: () => audioCloseCount,
     speechCancelCount: () => speechCancelCount
   };
@@ -155,4 +179,28 @@ test("stopping listening cancels pending alert effects", () => {
   assert.deepEqual([...app.clearedTimeouts].sort(), pendingIds.sort());
   assert.equal(app.audioCloseCount(), 1);
   assert.equal(app.speechCancelCount(), 1);
+});
+
+test("an invalidated extension context stops polling without an uncaught error", () => {
+  const app = loadContentScript("Alice\nNo alert yet");
+  app.start();
+  app.invalidateContext();
+  app.caption.innerText = "Alice\nAyush, can you answer now?";
+
+  assert.doesNotThrow(() => app.poll());
+  assert.equal(app.messages.length, 0);
+  assert.equal(app.isPolling(), false);
+});
+
+test("a context invalidation during messaging cancels pending alert effects", () => {
+  const app = loadContentScript("Alice\nNo alert yet");
+  app.start();
+  app.failNextMessageWithInvalidContext();
+  app.caption.innerText = "Alice\nAyush, can you answer now?";
+
+  assert.doesNotThrow(() => app.poll());
+  assert.equal(app.messages.length, 0);
+  assert.equal(app.isPolling(), false);
+  assert.equal(app.clearedTimeouts.size, 3);
+  assert.equal(app.audioCloseCount(), 1);
 });
